@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketSimulator</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Material 3 Expressive Top App Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l5-5 4 4 7-8" />
+            <path d="M15 8h4v4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>MarketSimulator</h1>
+            <span class="ticker-pill">HERLADS</span>
+          </div>
+          <p class="subtitle">Start 150.00 &middot; Fair Value 125.00 &middot; 7 Trader Archetypes</p>
+        </div>
+      </div>
+
+      <nav class="stepper" id="stepIndicator" aria-label="Simulation steps">
+        <span class="step-pill active" data-step="1">
+          <span class="step-num">1</span>
+          <span>Setup</span>
+        </span>
+        <span class="step-pill" data-step="2">
+          <span class="step-num">2</span>
+          <span>Days</span>
+        </span>
+        <span class="step-pill" data-step="3">
+          <span class="step-num">3</span>
+          <span>Run</span>
+        </span>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Rail: Guided Expressive Control Card -->
+      <aside class="rail">
+        <section class="card control-card">
+          <!-- Step 1: Traders Per Type & Starting Cash -->
+          <div id="step1Card" class="step-view">
+            <p class="overline">Step 1 of 2</p>
+            <h2>Configure Traders</h2>
+            <p class="body-muted">Set population size and cash for each of the seven trader strategies.</p>
+
+            <form id="step1Form" class="form-stack">
+              <div class="m3-field">
+                <label for="tradersPerType">Traders per type</label>
+                <div class="input-surface">
+                  <input id="tradersPerType" type="number" min="1" max="500" step="1" value="20" required />
+                  <span class="input-suffix">&times; 7 types</span>
+                </div>
+                <div class="preset-row" data-target="tradersPerType">
+                  <button type="button" class="preset-chip" data-value="10">10</button>
+                  <button type="button" class="preset-chip active" data-value="20">20</button>
+                  <button type="button" class="preset-chip" data-value="50">50</button>
+                  <button type="button" class="preset-chip" data-value="100">100</button>
+                </div>
+                <small id="totalTradersHint">140 total traders in the market</small>
+              </div>
+
+              <div class="m3-field">
+                <label for="startingCash">Starting cash</label>
+                <div class="input-surface">
+                  <span class="input-prefix">$</span>
+                  <input id="startingCash" type="number" min="0" max="1000000000" step="100" value="5000" required />
+                </div>
+                <div class="preset-row" data-target="startingCash">
+                  <button type="button" class="preset-chip" data-value="1000">1,000</button>
+                  <button type="button" class="preset-chip active" data-value="5000">5,000</button>
+                  <button type="button" class="preset-chip" data-value="10000">10,000</button>
+                </div>
+                <small>Each trader also starts with 20 shares</small>
+              </div>
+
+              <button type="submit" class="m3-btn m3-btn-filled">
+                <span>Choose number of days</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" /><path d="M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Step 2: Number of Days -->
+          <div id="step2Card" class="step-view hidden">
+            <p class="overline">Step 2 of 2</p>
+            <h2>Simulation Window</h2>
+            <div class="summary-strip">
+              <span class="tonal-chip"><strong id="chipTraders">20</strong> / type</span>
+              <span class="tonal-chip">$<strong id="chipCash">5,000</strong> cash</span>
+            </div>
+
+            <form id="step2Form" class="form-stack">
+              <div class="m3-field">
+                <label for="noOfDays">Number of days</label>
+                <div class="input-surface">
+                  <input id="noOfDays" type="number" min="1" max="365" step="1" value="30" required />
+                  <span class="input-suffix">days</span>
+                </div>
+                <div class="preset-row" data-target="noOfDays">
+                  <button type="button" class="preset-chip" data-value="15">15</button>
+                  <button type="button" class="preset-chip active" data-value="30">30</button>
+                  <button type="button" class="preset-chip" data-value="60">60</button>
+                  <button type="button" class="preset-chip" data-value="100">100</button>
+                </div>
+              </div>
+
+              <div class="m3-field">
+                <label>Playback speed</label>
+                <div class="segmented" id="speedSegment" role="radiogroup" aria-label="Playback speed">
+                  <button type="button" class="seg-btn" data-delay="120">Slow</button>
+                  <button type="button" class="seg-btn active" data-delay="60">Normal</button>
+                  <button type="button" class="seg-btn" data-delay="20">Fast</button>
+                  <button type="button" class="seg-btn" data-delay="0">Instant</button>
+                </div>
+                <input type="hidden" id="delayMs" value="60" />
+              </div>
+
+              <div class="btn-row">
+                <button type="button" id="backToStep1" class="m3-btn m3-btn-tonal">Back</button>
+                <button type="submit" id="runBtn" class="m3-btn m3-btn-filled m3-btn-grow">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <span>Run</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Step 3: Live Progress -->
+          <div id="step3Card" class="step-view hidden">
+            <div class="status-row">
+              <p class="overline" id="simStatusLabel">In progress</p>
+              <span id="simBadge" class="status-pill is-live">LIVE</span>
+            </div>
+            <h2 id="simStatusTitle">Running simulation</h2>
+
+            <div class="summary-strip">
+              <span class="tonal-chip"><strong id="runChipTraders">20</strong> / type</span>
+              <span class="tonal-chip">$<strong id="runChipCash">5,000</strong></span>
+              <span class="tonal-chip"><strong id="runChipDays">30</strong> days</span>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span id="progressLabel">Day 0 of 30</span>
+                <strong id="progressPct">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="rerunBtn" class="m3-btn m3-btn-tonal">Change days</button>
+              <button type="button" id="resetBtn" class="m3-btn m3-btn-filled">New setup</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Archetypes Reference Card -->
+        <section class="card archetypes-card">
+          <h3>Trader Archetypes</h3>
+          <ul class="archetype-list">
+            <li><span class="arch-dot dot-teal"></span><strong>Rational</strong> <span>Trades toward fair price</span></li>
+            <li><span class="arch-dot dot-green"></span><strong>Herd</strong> <span>Follows last day trend</span></li>
+            <li><span class="arch-dot dot-coral"></span><strong>Contrarian</strong> <span>Fades last day trend</span></li>
+            <li><span class="arch-dot dot-amber"></span><strong>LossAverse</strong> <span>Sells at +5% margin</span></li>
+            <li><span class="arch-dot dot-plum"></span><strong>OverConfident</strong> <span>Sizes up on win streaks</span></li>
+            <li><span class="arch-dot dot-rose"></span><strong>Panic</strong> <span>Sells below last exit</span></li>
+            <li><span class="arch-dot dot-slate"></span><strong>Random</strong> <span>Uniform buy/sell/hold</span></li>
+          </ul>
+        </section>
+
+        <!-- Compact Daily Log -->
+        <details class="card log-card" open>
+          <summary class="log-summary">
+            <span>Daily Log</span>
+            <span class="count-pill" id="logCount">0</span>
+          </summary>
+          <div id="dailyLog" class="log-body">
+            <p class="log-empty">Start a run to see stdout from <code>Market.runDay()</code>.</p>
+          </div>
+        </details>
+      </aside>
+
+      <!-- Main Stage: Metrics, Charts & Result Table -->
+      <section class="stage">
+        <!-- Asymmetric Expressive Metric Band -->
+        <div class="metrics-grid">
+          <div class="metric-card metric-hero">
+            <span class="metric-label">Current Price</span>
+            <div class="metric-hero-row">
+              <strong class="metric-value-lg" id="kpiPrice">150.00</strong>
+              <span class="delta-pill neutral" id="kpiDelta">Start</span>
+            </div>
+            <span class="metric-sub">Fair price target: <strong>125.00</strong></span>
+          </div>
+
+          <div class="metric-card metric-buy">
+            <span class="metric-label">Buyers</span>
+            <strong class="metric-value" id="kpiBuyers">0</strong>
+            <span class="metric-sub" id="kpiBuyShare">Waiting to run</span>
+          </div>
+
+          <div class="metric-card metric-sell">
+            <span class="metric-label">Sellers</span>
+            <strong class="metric-value" id="kpiSellers">0</strong>
+            <span class="metric-sub" id="kpiSellShare">Waiting to run</span>
+          </div>
+
+          <div class="metric-card metric-fair">
+            <span class="metric-label">Fair Price</span>
+            <strong class="metric-value" id="kpiFair">125.00</strong>
+            <span class="metric-sub">Stock: Herlads</span>
+          </div>
+        </div>
+
+        <!-- Primary Price Chart -->
+        <section class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h2>Stock Price Trajectory</h2>
+              <p class="body-muted small">Move pointer across the chart to inspect any day.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-chip"><i class="swatch sw-price"></i>Price</span>
+              <span class="legend-chip"><i class="swatch sw-fair"></i>Fair Price</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="priceChart"></canvas>
+            <div id="priceTooltip" class="tooltip hidden"></div>
+          </div>
+        </section>
+
+        <!-- Secondary Order Flow Chart -->
+        <section class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h2>Daily Order Flow</h2>
+              <p class="body-muted small">Executed buy and sell orders per trading day.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-chip"><i class="swatch sw-buy"></i>Buyers</span>
+              <span class="legend-chip"><i class="swatch sw-sell"></i>Sellers</span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap-sm">
+            <canvas id="volumeChart"></canvas>
+          </div>
+        </section>
+
+        <!-- Final Market Result Table -->
+        <section class="card table-card" id="resultsPanel">
+          <div class="card-head">
+            <div>
+              <h2>Final Market Result</h2>
+              <p class="body-muted small">Parsed directly from <code>Market.marketResult()</code></p>
+            </div>
+            <span id="resultsStatus" class="status-pill is-idle">Pending</span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="resultsTable">
+              <thead>
+                <tr>
+                  <th class="col-rank">Rank</th>
+                  <th class="sortable" data-sort="traderType">Trader Type <span class="sort-arrow" data-arrow="traderType"></span></th>
+                  <th class="num">Count</th>
+                  <th class="col-bar">Relative</th>
+                  <th class="num sortable" data-sort="netWorth">Avg Net Worth <span class="sort-arrow" data-arrow="netWorth">&#8595;</span></th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr>
+                  <td colspan="5" class="empty-cell">Run a simulation to view the final leaderboard table.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

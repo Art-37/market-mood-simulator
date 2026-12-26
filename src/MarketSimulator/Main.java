@@ -1,8 +1,5 @@
 package MarketSimulator;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class Main {
     private static final int TRADER_PER_TYPE = 20;
     private static final int STARTING_CASH = 5000;
@@ -17,6 +14,7 @@ public class Main {
             market.addTrader(new LossAverseTrader(STARTING_CASH));
             market.addTrader(new ContrarianTrader(STARTING_CASH));
             market.addTrader(new OverConfidentTrader(STARTING_CASH));
+            market.addTrader(new PanicTrader(STARTING_CASH));
         }
 
         market.runSimulation(30);
