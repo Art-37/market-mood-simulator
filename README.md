@@ -1,102 +1,67 @@
 # MarketSimulator
 
-A Java multi-agent stock market simulation for the stock **Herlads** (initial price `150.00`, fair price `125.00`), paired with a lightweight, zero-dependency **Material 3 Expressive** web frontend.
+A small Java simulation where 7 different types of traders buy, sell, or hold a single stock (**Herlads**, starting at `150`, fair value `125`) over a set number of days. It also comes with a simple web UI so you can tweak the numbers, watch the price chart update day by day, and check the final average net worth for each trader type in a table.
 
-All original simulation `.java` files are kept untouched inside `src/MarketSimulator/` to match their `package MarketSimulator;` declaration.
+## How to run it
 
-## Features
+You'll need JDK 17 or newer installed.
 
-- **Guided 2-step setup**:
-  1. Configure **Traders per type** and **Starting cash** (with quick-select presets).
-  2. Choose the **Number of days** and playback speed (`Slow`, `Normal`, `Fast`, `Instant`).
-- **Live simulation streaming**: Uses Server-Sent Events (`/api/simulate`) to stream each day from `Market.runDay()` as it executes.
-- **Real-time charts**: Interactive **Stock Price Trajectory** line chart (with fair price reference line and hover tooltips) and **Daily Order Flow** bar chart (buyers vs. sellers).
-- **Sortable results table**: Displays the final parsed output of `Market.marketResult()` with rank badges and relative net-worth bars.
-- **Zero external dependencies**: Powered solely by the JDK's built-in `com.sun.net.httpserver.HttpServer` and vanilla HTML/CSS/JS.
+### Web UI (easiest)
 
-## Project Structure
-
-```text
-MarketSimulator/
-├── src/
-│   └── MarketSimulator/
-│       ├── Action.java
-│       ├── ContrarianTrader.java
-│       ├── HerdTrader.java
-│       ├── LossAverseTrader.java
-│       ├── Main.java
-│       ├── Market.java
-│       ├── MarketSnapshot.java
-│       ├── OverConfidentTrader.java
-│       ├── PanicTrader.java
-│       ├── RandomTrader.java
-│       ├── RationalTrader.java
-│       ├── Stock.java
-│       ├── Trader.java
-│       └── SimulatorServer.java    # Built-in HTTP/SSE backend bridge
-├── web/
-│   ├── index.html                  # Frontend markup
-│   ├── style.css                   # Material 3 Expressive theme
-│   └── app.js                      # Live charts, controls & SSE client
-├── out/                            # Compiled .class files
-├── run.bat                         # One-click Windows compile & launch script
-└── README.md
-```
-
-## Requirements
-
-- **JDK 17+** (uses Java switch expressions and text/record-era APIs; built and tested with OpenJDK 25).
-
-## Quick Start (Web Frontend)
-
-### Windows (`run.bat`)
-Double-click `run.bat` or run it from PowerShell:
+On Windows, just double-click `run.bat` or run it from the terminal:
 
 ```powershell
 .\run.bat
 ```
 
-This compiles `src/MarketSimulator/*.java` into `out/`, starts `MarketSimulator.SimulatorServer` on `http://127.0.0.1:8080`, and opens it in your browser.
+It compiles everything into `out/`, starts a local Java server on `http://127.0.0.1:8080`, and opens your browser.
 
-### Manual Run
-```powershell
+If you prefer running the commands yourself:
+
+```bash
 mkdir out
 javac -d out src/MarketSimulator/*.java
 java -cp out MarketSimulator.SimulatorServer 8080
 ```
 
-Then open [http://127.0.0.1:8080](http://127.0.0.1:8080).
+Then visit `http://127.0.0.1:8080`.
 
-## Run Original CLI
+### Console version
 
-To run the original console simulation (`TRADER_PER_TYPE = 20`, `STARTING_CASH = 5000`, `30` days):
+The original CLI still works the same way (`20` traders per type, `5000` cash, `30` days):
 
-```powershell
+```bash
 javac -d out src/MarketSimulator/*.java
 java -cp out MarketSimulator.Main
 ```
 
-## Trader Archetypes
+## What's inside
 
-Each trader starts with the configured cash and **20 shares** of `Herlads`.
+- `src/MarketSimulator/` — The Java simulation classes (`Market`, `Stock`, `Trader`, `MarketSnapshot`, `Action`, `Main`), the 7 trader implementations, and `SimulatorServer.java` which serves the frontend and streams each simulated day over SSE.
+- `web/` — Plain HTML, CSS, and JS for the frontend (`index.html`, `style.css`, `app.js`). No frameworks or build tools needed.
+- `run.bat` — Quick compile and launch script for Windows.
+- `out/` — Compiled `.class` files.
 
-| Trader Type | Strategy |
-| :--- | :--- |
-| **RationalTrader** | Buys below fair price (`125`), sells above it. |
-| **HerdTrader** | Follows the previous day's majority (buys if buyers > sellers, else sells). |
-| **ContrarianTrader** | Bets against the previous day's majority. |
-| **LossAverseTrader** | Buys if holding 0 shares; sells when price reaches `+5%` above its buy price. |
-| **OverConfidentTrader** | Buys up to 5 attempts based on win streak; sells outside `±5%` of buy price. |
-| **PanicTrader** | Buys if holding 0 shares; sells whenever price drops below its last sold price. |
-| **RandomTrader** | Randomly picks `BUY`, `SELL`, or `HOLD` each day. |
+## The 7 traders
 
-## API Endpoints
+Every trader starts with the cash you choose and `20` shares of Herlads.
 
-| Endpoint | Method | Description |
-| :--- | :--- | :--- |
-| `/api/health` | `GET` | Health check returning `{"status":"ok"}`. |
-| `/api/simulate` | `GET` | SSE stream running a simulation. Query params: `tradersPerType`, `startingCash`, `days`, `delayMs`. Emits `init`, `day`, `result`, and `done` events. |
+- **RationalTrader** — Buys when the price is below `125`, sells when it's above.
+- **HerdTrader** — Copies yesterday's crowd (buys if more people bought than sold).
+- **ContrarianTrader** — Does the opposite of yesterday's crowd.
+- **LossAverseTrader** — Holds through dips and sells once the price hits `+5%` above its buy price.
+- **OverConfidentTrader** — Buys more shares at once as its winning streak grows (up to 5), and sells if the price moves more than `5%` either way.
+- **PanicTrader** — Sells whenever the price falls below its last sold price (initialized to the starting price `150`).
+- **RandomTrader** — Picks `BUY`, `SELL`, or `HOLD` at random.
 
-## Note
+## Recent bug fixes
 
-Because the original Java source files were intentionally left unchanged, the **Final Market Result** table shows the exact values printed by `Market.marketResult()` (which currently calls `trader.getNetWorth(lastBuyers)` rather than passing the stock's final price).
+- Fixed `Market.marketResult()` passing `lastBuyers` instead of `stock.getPrice()` when calculating each trader's final net worth.
+- Fixed `PanicTrader` leaving `soldPrice` at `0.0`, which prevented it from ever triggering a panic sell before its first sale.
+
+## Server endpoints
+
+If you want to hit the backend directly:
+
+- `GET /api/health` — Returns `{"status":"ok"}`.
+- `GET /api/simulate?tradersPerType=20&startingCash=5000&days=30&delayMs=60` — Streams `init`, `day`, `result`, and `done` Server-Sent Events.

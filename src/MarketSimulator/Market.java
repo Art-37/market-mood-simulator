@@ -57,7 +57,7 @@ public class Market {
         Map<String,Double> netWorth = new HashMap<>();
         for(Trader trader: traders) {
             String traderType = trader.getClass().getSimpleName();
-            netWorth.merge(traderType, trader.getNetWorth(lastBuyers), Double::sum);
+            netWorth.merge(traderType, trader.getNetWorth(stock.getPrice()), Double::sum);
         }
 
         Map<String,Integer> traderCount = new HashMap<>();

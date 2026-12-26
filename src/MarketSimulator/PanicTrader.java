@@ -5,6 +5,7 @@ public class PanicTrader extends Trader {
 
     PanicTrader(double cash) {
         super(cash);
+        soldPrice = 150;
     }
 
     @Override
